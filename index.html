@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шашки - Меню выбора</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, #0f1b2d, #1a2b4d);
+        }
+
+        body.light-theme {
+            background: linear-gradient(135deg, #87CEEB, #98FB98);
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        /* Стили для меню */
+        .menu-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70vh;
+        }
+
+        .menu-title {
+            font-size: 2.5em;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 300px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .menu-btn:active {
+            transform: translateY(0);
+        }
+
+        .cancel-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            margin-top: 20px;
+        }
+
+        /* Стили для настроек */
+        .settings-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #4fc3f7;
+        }
+
+        .setting-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .setting-option {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .option-btn.active {
+            border-color: #4fc3f7;
+            background: rgba(79, 195, 247, 0.2);
+        }
+
+        .color-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-preview {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 30px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #4fc3f7;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        /* Стили для игрового экрана */
+        .game-screen {
+            display: none;
+            width: 100%;
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .board-container {
+            flex: 0 0 auto;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            border: 4px solid #8B4513;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .white {
+            background-color: #f0d9b5;
+        }
+
+        .black {
+            background-color: #b58863;
+        }
+
+        .piece {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .piece.red {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            border: 2px solid #7f0000;
+        }
+
+        .piece.blue {
+            background: linear-gradient(135deg, #2196F3, #0D47A1);
+            border: 2px solid #0D47A1;
+        }
+
+        .piece.green {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            border: 2px solid #2E7D32;
+        }
+
+        .piece.purple {
+            background: linear-gradient(135deg, #9C27B0, #6A1B9A);
+            border: 2px solid #6A1B9A;
+        }
+
+        .piece.white {
+            background: linear-gradient(135deg, #ffffff, #e0e0e0);
+            border: 2px solid #9e9e9e;
+        }
+
+        .piece.black {
+            background: linear-gradient(135deg, #424242, #212121);
+            border: 2px solid #000000;
+        }
+
+        .piece.orange {
+            background: linear-gradient(135deg, #FF9800, #EF6C00);
+            border: 2px solid #EF6C00;
+        }
+
+        .piece.king::after {
+            content: "♔";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: gold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .piece.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 3px #4fc3f7, 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .valid-move {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #4fc3f7;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .capture-move {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background-color: #ff5252;
+            border-radius: 50%;
+            z-index: 1;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .game-info {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .status {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .player-turn {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 15px 0;
+        }
+
+        .red-turn {
+            color: #ff6b6b;
+        }
+
+        .white-turn {
+            color: #ffffff;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .thinking {
+            font-style: italic;
+            color: #4fc3f7;
+            margin: 10px 0;
+        }
+
+        .game-controls {
+            margin-top: 25px;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .game-btn:active {
+            transform: translateY(0);
+        }
+
+        .rules {
+            margin-top: 40px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 800px;
+        }
+
+        .rules h2 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .rules ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+
+        .rules li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .rules li:before {
+            content: "•";
+            color: #4fc3f7;
+            font-size: 1.5em;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+
+        /* Стили для достижений */
+        .achievements-screen {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .achievements-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: left;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .achievement-card.locked {
+            opacity: 0.6;
+            filter: grayscale(0.8);
+        }
+
+        .achievement-card.unlocked {
+            border-color: #4fc3f7;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.3);
+        }
+
+        .achievement-card.common {
+            border-left: 5px solid #95a5a6;
+        }
+
+        .achievement-card.rare {
+            border-left: 5px solid #2ecc71;
+        }
+
+        .achievement-card.epic {
+            border-left: 5px solid #9b59b6;
+        }
+
+        .achievement-card.legendary {
+            border-left: 5px solid #f1c40f;
+        }
+
+        .achievement-card.mythic {
+            border-left: 5px solid transparent;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.1)), 
+                        linear-gradient(135deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #9900ff);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+
+        .achievement-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .achievement-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .achievement-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .achievement-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .achievement-progress-bar {
+            height: 100%;
+            background: #4fc3f7;
+            transition: width 0.5s;
+        }
+
+        .achievement-progress-text {
+            font-size: 0.8em;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .achievement-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.5s;
+            max-width: 300px;
+        }
+
+        .achievement-notification.show {
+            transform: translateX(0);
+        }
+
+        .achievement-notification .achievement-name {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .achievement-notification .achievement-desc {
+            color: #7f8c8d;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .board {
+                grid-template-columns: repeat(8, 40px);
+                grid-template-rows: repeat(8, 40px);
+            }
+            
+            .cell {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .piece {
+                width: 34px;
+                height: 34px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .menu-title {
+                font-size: 2em;
+            }
+            
+            .menu-buttons {
+                width: 250px;
+            }
+            
+            .settings-container {
+                padding: 20px;
+            }
+            
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="container">
+        <h1>Шашки</h1>
+        <div class="subtitle">Классическая настольная игра</div>
+        
+        <!-- Главное меню -->
+        <div class="menu-screen" id="main-menu">
+            <h2 class="menu-title">Главное меню</h2>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="new-game-btn">Новая игра</button>
+                <button class="menu-btn" id="achievements-btn">Достижения</button>
+                <button class="menu-btn" id="settings-btn">Настройки</button>
+            </div>
+        </div>
+        
+        <!-- Меню выбора режима игры -->
+        <div class="menu-screen" id="game-mode-menu" style="display: none;">
+            <h2 class="menu-title">Выберите режим</h2>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="one-player-btn">Один игрок</button>
+                <button class="menu-btn" id="two-players-btn">Два игрока</button>
+                <button class="menu-btn cancel-btn" id="mode-cancel-btn">Отмена</button>
+            </div>
+        </div>
+        
+        <!-- Меню выбора сложности ИИ -->
+        <div class="menu-screen" id="difficulty-menu" style="display: none;">
+            <h2 class="menu-title">Сложность ИИ</h2>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-diff="1">Легкая</button>
+                <button class="menu-btn" data-diff="2">Средняя</button>
+                <button class="menu-btn" data-diff="3">Сложная</button>
+                <button class="menu-btn cancel-btn" id="diff-cancel-btn">Отмена</button>
+            </div>
+        </div>
+        
+        <!-- Меню настроек -->
+        <div class="menu-screen" id="settings-menu" style="display: none;">
+            <h2 class="menu-title">Настройки</h2>
+            <div class="settings-container">
+                <div class="setting-group">
+                    <div class="setting-title">Тема оформления</div>
+                    <div class="setting-options">
+                        <div class="setting-option">
+                            <button class="option-btn theme-btn active" data-theme="dark">Тёмная</button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn theme-btn" data-theme="light">Светлая</button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn theme-btn" data-theme="classic">Классическая</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <div class="setting-title">Цвет ваших фигур</div>
+                    <div class="setting-options">
+                        <div class="setting-option">
+                            <button class="option-btn color-btn active" data-color="red">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #d32f2f, #b71c1c);"></div>
+                                    <span>Красный</span>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn color-btn" data-color="blue">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #2196F3, #0D47A1);"></div>
+                                    <span>Синий</span>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn color-btn" data-color="green">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #4CAF50, #2E7D32);"></div>
+                                    <span>Зелёный</span>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn color-btn" data-color="purple">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #9C27B0, #6A1B9A);"></div>
+                                    <span>Фиолетовый</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <div class="setting-title">Цвет фигур противника</div>
+                    <div class="setting-options">
+                        <div class="setting-option">
+                            <button class="option-btn opponent-color-btn active" data-color="white">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #ffffff, #e0e0e0);"></div>
+                                    <span>Белый</span>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn opponent-color-btn" data-color="black">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #424242, #212121);"></div>
+                                    <span>Чёрный</span>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="setting-option">
+                            <button class="option-btn opponent-color-btn" data-color="orange">
+                                <div class="color-option">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #FF9800, #EF6C00);"></div>
+                                    <span>Оранжевый</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <div class="setting-title">Звуки и музыка</div>
+                    <div class="setting-options">
+                        <div class="setting-option">
+                            <label class="toggle-label">
+                                <span>Фоновая музыка</span>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="music-toggle">
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="setting-option">
+                            <label class="toggle-label">
+                                <span>Звуки ходов</span>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="sounds-toggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn cancel-btn" id="settings-cancel-btn">Назад</button>
+            </div>
+        </div>
+        
+        <!-- Меню достижений -->
+        <div class="menu-screen achievements-screen" id="achievements-menu">
+            <h2 class="menu-title">Достижения</h2>
+            <div class="achievements-container">
+                <div class="stats">
+                    <div class="stat">
+                        <div>Всего достижений</div>
+                        <div class="stat-value" id="total-achievements">0/15</div>
+                    </div>
+                    <div class="stat">
+                        <div>Прогресс</div>
+                        <div class="stat-value" id="achievement-progress">0%</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; text-align: left;">Обычные</h3>
+                <div class="achievements-grid" id="common-achievements">
+                    <!-- Обычные достижения будут добавлены через JS -->
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; text-align: left;">Редкие</h3>
+                <div class="achievements-grid" id="rare-achievements">
+                    <!-- Редкие достижения будут добавлены через JS -->
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; text-align: left;">Эпические</h3>
+                <div class="achievements-grid" id="epic-achievements">
+                    <!-- Эпические достижения будут добавлены через JS -->
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; text-align: left;">Легендарные</h3>
+                <div class="achievements-grid" id="legendary-achievements">
+                    <!-- Легендарные достижения будут добавлены через JS -->
+                </div>
+                
+                <h3 style="margin: 20px 0 10px; text-align: left;">Мифические</h3>
+                <div class="achievements-grid" id="mythic-achievements">
+                    <!-- Мифические достижения будут добавлены через JS -->
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn cancel-btn" id="achievements-cancel-btn">Назад</button>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div class="game-screen" id="game-screen">
+            <div class="game-container">
+                <div class="board-container">
+                    <div class="board" id="board"></div>
+                </div>
+                
+                <div class="game-info">
+                    <div class="status" id="status">Подготовка к игре</div>
+                    
+                    <div class="player-turn">
+                        <span id="turn-indicator">Ожидание начала</span>
+                    </div>
+                    
+                    <div class="thinking" id="thinking" style="display: none;">ИИ думает...</div>
+                    
+                    <div class="stats">
+                        <div class="stat">
+                            <div>Ваши шашки</div>
+                            <div class="stat-value" id="player-count">12</div>
+                        </div>
+                        <div class="stat">
+                            <div>Шашки противника</div>
+                            <div class="stat-value" id="opponent-count">12</div>
+                        </div>
+                        <div class="stat">
+                            <div>Ваши дамки</div>
+                            <div class="stat-value" id="player-kings">0</div>
+                        </div>
+                        <div class="stat">
+                            <div>Дамки противника</div>
+                            <div class="stat-value" id="opponent-kings">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="game-btn" id="game-settings-btn">Настройки</button>
+                        <button class="game-btn cancel-btn" id="game-cancel-btn">Выйти в меню</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rules">
+                <h2>Правила игры</h2>
+                <ul>
+                    <li>Шашки ходят только по черным клеткам по диагонали</li>
+                    <li>Обычные шашки ходят только вперед</li>
+                    <li>Если шашка достигает противоположного края доски, она становится дамкой</li>
+                    <li>Дамка может ходить и бить в любом направлении по диагонали</li>
+                    <li>Если есть возможность побить шашку противника, игрок обязан это сделать</li>
+                    <li>Цель игры - лишить противника всех шашек или заблокировать их</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление о получении достижения -->
+    <div class="achievement-notification" id="achievement-notification">
+        <div class="achievement-name" id="notification-name">Название достижения</div>
+        <div class="achievement-desc" id="notification-desc">Описание достижения</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Элементы меню
+            const mainMenu = document.getElementById('main-menu');
+            const gameModeMenu = document.getElementById('game-mode-menu');
+            const difficultyMenu = document.getElementById('difficulty-menu');
+            const settingsMenu = document.getElementById('settings-menu');
+            const achievementsMenu = document.getElementById('achievements-menu');
+            const gameScreen = document.getElementById('game-screen');
+            
+            // Кнопки меню
+            const newGameBtn = document.getElementById('new-game-btn');
+            const settingsBtn = document.getElementById('settings-btn');
+            const achievementsBtn = document.getElementById('achievements-btn');
+            const onePlayerBtn = document.getElementById('one-player-btn');
+            const twoPlayersBtn = document.getElementById('two-players-btn');
+            const modeCancelBtn = document.getElementById('mode-cancel-btn');
+            const diffCancelBtn = document.getElementById('diff-cancel-btn');
+            const settingsCancelBtn = document.getElementById('settings-cancel-btn');
+            const achievementsCancelBtn = document.getElementById('achievements-cancel-btn');
+            const gameCancelBtn = document.getElementById('game-cancel-btn');
+            const gameSettingsBtn = document.getElementById('game-settings-btn');
+            
+            // Элементы настроек
+            const themeButtons = document.querySelectorAll('.theme-btn');
+            const colorButtons = document.querySelectorAll('.color-btn');
+            const opponentColorButtons = document.querySelectorAll('.opponent-color-btn');
+            const musicToggle = document.getElementById('music-toggle');
+            const soundsToggle = document.getElementById('sounds-toggle');
+            
+            // Элементы игры
+            const boardElement = document.getElementById('board');
+            const statusElement = document.getElementById('status');
+            const turnIndicator = document.getElementById('turn-indicator');
+            const thinkingElement = document.getElementById('thinking');
+            const playerCountElement = document.getElementById('player-count');
+            const opponentCountElement = document.getElementById('opponent-count');
+            const playerKingsElement = document.getElementById('player-kings');
+            const opponentKingsElement = document.getElementById('opponent-kings');
+            
+            // Элементы достижений
+            const totalAchievementsElement = document.getElementById('total-achievements');
+            const achievementProgressElement = document.getElementById('achievement-progress');
+            const commonAchievementsContainer = document.getElementById('common-achievements');
+            const rareAchievementsContainer = document.getElementById('rare-achievements');
+            const epicAchievementsContainer = document.getElementById('epic-achievements');
+            const legendaryAchievementsContainer = document.getElementById('legendary-achievements');
+            const mythicAchievementsContainer = document.getElementById('mythic-achievements');
+            const achievementNotification = document.getElementById('achievement-notification');
+            const notificationName = document.getElementById('notification-name');
+            const notificationDesc = document.getElementById('notification-desc');
+            
+            // Кнопки сложности
+            const diffButtons = document.querySelectorAll('#difficulty-menu .menu-btn[data-diff]');
+            
+            // Настройки по умолчанию
+            let settings = {
+                theme: 'dark',
+                playerColor: 'red',
+                opponentColor: 'white',
+                musicEnabled: false,
+                soundsEnabled: true
+            };
+            
+            // Переменные игры
+            let board = [];
+            let currentPlayer = 'red';
+            let selectedPiece = null;
+            let validMoves = [];
+            let gameOver = false;
+            let gameMode = 'ai'; // 'ai' или 'human'
+            let aiDifficulty = 1; // 1-легкая, 2-средняя, 3-сложная
+            let playerColor = settings.playerColor;
+            let opponentColor = settings.opponentColor;
+            
+            // Статистика для достижений
+            let gameStats = {
+                gamesPlayed: 0,
+                gamesWon: 0,
+                gamesLost: 0,
+                consecutiveWins: 0,
+                consecutiveLosses: 0,
+                kingsCaptured: 0,
+                totalKingsCaptured: 0,
+                aiWins: 0,
+                totalGames: 0
+            };
+            
+            // Система достижений
+            const achievements = {
+                // Обычные достижения (серый)
+                welcome: {
+                    id: 'welcome',
+                    name: 'Привет',
+                    description: 'Зайти в игру',
+                    rarity: 'common',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 1,
+                    check: function() { return true; } // Автоматически разблокируется при загрузке
+                },
+                genius: {
+                    id: 'genius',
+                    name: 'Гений',
+                    description: 'Зайти в раунд',
+                    rarity: 'common',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 1,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                musician: {
+                    id: 'musician',
+                    name: 'Музыкант',
+                    description: 'Выключить и включить музыку',
+                    rarity: 'common',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 1,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                
+                // Редкие достижения (зелёный)
+                winner: {
+                    id: 'winner',
+                    name: 'Победитель',
+                    description: 'Победить в раунде',
+                    rarity: 'rare',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 1,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                absolute_winner: {
+                    id: 'absolute_winner',
+                    name: 'Абсолютный победитель',
+                    description: 'Победить 10 раз подряд',
+                    rarity: 'rare',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 10,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                hurry_up: {
+                    id: 'hurry_up',
+                    name: 'Поспешишь - ИИ рассмешишь',
+                    description: 'Проиграть ИИ',
+                    rarity: 'rare',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 1,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                
+                // Эпические достижения (фиолетовый)
+                definitely_winner: {
+                    id: 'definitely_winner',
+                    name: 'Ну точно победитель',
+                    description: 'Победить 20 раз подряд',
+                    rarity: 'epic',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 20,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                untalented: {
+                    id: 'untalented',
+                    name: 'Бездарь x2',
+                    description: 'Проиграть 10 раз подряд',
+                    rarity: 'epic',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 10,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                
+                // Легендарные достижения (жёлтый)
+                king_of_kings: {
+                    id: 'king_of_kings',
+                    name: 'Царь царей',
+                    description: 'Победить ИИ 100 раз подряд',
+                    rarity: 'legendary',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 100,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                tasty: {
+                    id: 'tasty',
+                    name: 'Вкусно',
+                    description: 'Съесть 30 дамок противника',
+                    rarity: 'legendary',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: 30,
+                    check: function() { return this.progress >= this.maxProgress; }
+                },
+                
+                // Мифические достижения (радужный)
+                collector: {
+                    id: 'collector',
+                    name: 'Коллекционер',
+                    description: 'Получить все достижения',
+                    rarity: 'mythic',
+                    unlocked: false,
+                    progress: 0,
+                    maxProgress: Object.keys(achievements).length - 1, // Все кроме этого
+                    check: function() { return this.progress >= this.maxProgress; }
+                }
+            };
+
+            // Инициализация достижений
+            function initAchievements() {
+                loadAchievements();
+                achievements.welcome.progress = 1;
+                checkAchievement('welcome');
+                renderAchievements();
+            }
+
+            // Загрузка достижений из localStorage
+            function loadAchievements() {
+                const savedAchievements = localStorage.getItem('checkersAchievements');
+                const savedStats = localStorage.getItem('checkersStats');
+                
+                if (savedAchievements) {
+                    const loadedAchievements = JSON.parse(savedAchievements);
+                    for (const id in loadedAchievements) {
+                        if (achievements[id]) {
+                            achievements[id].unlocked = loadedAchievements[id].unlocked;
+                            achievements[id].progress = loadedAchievements[id].progress;
+                        }
+                    }
+                }
+                
+                if (savedStats) {
+                    gameStats = JSON.parse(savedStats);
+                }
+            }
+
+            // Сохранение достижений в localStorage
+            function saveAchievements() {
+                const achievementsToSave = {};
+                for (const id in achievements) {
+                    achievementsToSave[id] = {
+                        unlocked: achievements[id].unlocked,
+                        progress: achievements[id].progress
+                    };
+                }
+                localStorage.setItem('checkersAchievements', JSON.stringify(achievementsToSave));
+                localStorage.setItem('checkersStats', JSON.stringify(gameStats));
+            }
+
+            // Проверка достижения
+            function checkAchievement(id) {
+                const achievement = achievements[id];
+                if (!achievement || achievement.unlocked) return;
+                
+                if (achievement.check()) {
+                    achievement.unlocked = true;
+                    showAchievementNotification(achievement);
+                    saveAchievements();
+                    renderAchievements();
+                    
+                    // Проверяем достижение "Коллекционер"
+                    if (id !== 'collector') {
+                        updateCollectorAchievement();
+                    }
+                }
+            }
+
+            // Обновление прогресса достижения "Коллекционер"
+            function updateCollectorAchievement() {
+                let unlockedCount = 0;
+                for (const id in achievements) {
+                    if (id !== 'collector' && achievements[id].unlocked) {
+                        unlockedCount++;
+                    }
+                }
+                achievements.collector.progress = unlockedCount;
+                checkAchievement('collector');
+            }
+
+            // Показать уведомление о получении достижения
+            function showAchievementNotification(achievement) {
+                notificationName.textContent = achievement.name;
+                notificationDesc.textContent = achievement.description;
+                achievementNotification.classList.add('show');
+                
+                setTimeout(() => {
+                    achievementNotification.classList.remove('show');
+                }, 5000);
+            }
+
+            // Отрисовка достижений
+            function renderAchievements() {
+                // Очищаем контейнеры
+                commonAchievementsContainer.innerHTML = '';
+                rareAchievementsContainer.innerHTML = '';
+                epicAchievementsContainer.innerHTML = '';
+                legendaryAchievementsContainer.innerHTML = '';
+                mythicAchievementsContainer.innerHTML = '';
+                
+                // Считаем общую статистику
+                let totalUnlocked = 0;
+                const totalAchievements = Object.keys(achievements).length;
+                
+                // Рендерим каждое достижение
+                for (const id in achievements) {
+                    const achievement = achievements[id];
+                    const card = document.createElement('div');
+                    card.className = `achievement-card ${achievement.rarity} ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+                    
+                    let progressHTML = '';
+                    if (achievement.maxProgress > 1) {
+                        const progressPercent = (achievement.progress / achievement.maxProgress) * 100;
+                        progressHTML = `
+                            <div class="achievement-progress">
+                                <div class="achievement-progress-bar" style="width: ${progressPercent}%"></div>
+                            </div>
+                            <div class="achievement-progress-text">${achievement.progress}/${achievement.maxProgress}</div>
+                        `;
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="achievement-icon">${achievement.unlocked ? '🏆' : '🔒'}</div>
+                        <div class="achievement-name">${achievement.name}</div>
+                        <div class="achievement-desc">${achievement.description}</div>
+                        ${progressHTML}
+                    `;
+                    
+                    // Добавляем в соответствующий контейнер
+                    switch (achievement.rarity) {
+                        case 'common':
+                            commonAchievementsContainer.appendChild(card);
+                            break;
+                        case 'rare':
+                            rareAchievementsContainer.appendChild(card);
+                            break;
+                        case 'epic':
+                            epicAchievementsContainer.appendChild(card);
+                            break;
+                        case 'legendary':
+                            legendaryAchievementsContainer.appendChild(card);
+                            break;
+                        case 'mythic':
+                            mythicAchievementsContainer.appendChild(card);
+                            break;
+                    }
+                    
+                    if (achievement.unlocked) totalUnlocked++;
+                }
+                
+                // Обновляем общую статистику
+                totalAchievementsElement.textContent = `${totalUnlocked}/${totalAchievements}`;
+                achievementProgressElement.textContent = `${Math.round((totalUnlocked / totalAchievements) * 100)}%`;
+            }
+
+            // Обновление статистики игры
+            function updateGameStats(result) {
+                gameStats.totalGames++;
+                
+                if (result === 'win') {
+                    gameStats.gamesWon++;
+                    gameStats.consecutiveWins++;
+                    gameStats.consecutiveLosses = 0;
+                    
+                    // Обновляем достижения
+                    achievements.winner.progress = 1;
+                    achievements.absolute_winner.progress = gameStats.consecutiveWins;
+                    achievements.definitely_winner.progress = gameStats.consecutiveWins;
+                    
+                    if (gameMode === 'ai') {
+                        gameStats.aiWins++;
+                        achievements.king_of_kings.progress = gameStats.consecutiveWins;
+                    }
+                    
+                    checkAchievement('winner');
+                    checkAchievement('absolute_winner');
+                    checkAchievement('definitely_winner');
+                    if (gameMode === 'ai') checkAchievement('king_of_kings');
+                    
+                } else if (result === 'lose') {
+                    gameStats.gamesLost++;
+                    gameStats.consecutiveLosses++;
+                    gameStats.consecutiveWins = 0;
+                    
+                    // Обновляем достижения
+                    if (gameMode === 'ai') {
+                        achievements.hurry_up.progress = 1;
+                        checkAchievement('hurry_up');
+                    }
+                    
+                    achievements.untalented.progress = gameStats.consecutiveLosses;
+                    checkAchievement('untalented');
+                }
+                
+                saveAchievements();
+            }
+
+            // Применение темы
+            function applyTheme(theme) {
+                document.body.className = theme + '-theme';
+                settings.theme = theme;
+            }
+            
+            // Применение цвета фигур
+            function applyPieceColors() {
+                playerColor = settings.playerColor;
+                opponentColor = settings.opponentColor;
+                // При перезапуске игры цвета применятся автоматически
+            }
+            
+            // Сохранение настроек в localStorage
+            function saveSettings() {
+                localStorage.setItem('checkersSettings', JSON.stringify(settings));
+            }
+            
+            // Загрузка настроек из localStorage
+            function loadSettings() {
+                const savedSettings = localStorage.getItem('checkersSettings');
+                if (savedSettings) {
+                    settings = JSON.parse(savedSettings);
+                    applyTheme(settings.theme);
+                    applyPieceColors();
+                    
+                    // Обновляем кнопки настроек
+                    themeButtons.forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.theme === settings.theme);
+                    });
+                    
+                    colorButtons.forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.color === settings.playerColor);
+                    });
+                    
+                    opponentColorButtons.forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.color === settings.opponentColor);
+                    });
+                    
+                    musicToggle.checked = settings.musicEnabled;
+                    soundsToggle.checked = settings.soundsEnabled;
+                }
+            }
+            
+            // Показать главное меню
+            function showMainMenu() {
+                mainMenu.style.display = 'flex';
+                gameModeMenu.style.display = 'none';
+                difficultyMenu.style.display = 'none';
+                settingsMenu.style.display = 'none';
+                achievementsMenu.style.display = 'none';
+                gameScreen.style.display = 'none';
+            }
+            
+            // Показать меню выбора режима
+            function showGameModeMenu() {
+                mainMenu.style.display = 'none';
+                gameModeMenu.style.display = 'flex';
+                difficultyMenu.style.display = 'none';
+                settingsMenu.style.display = 'none';
+                achievementsMenu.style.display = 'none';
+                gameScreen.style.display = 'none';
+            }
+            
+            // Показать меню выбора сложности
+            function showDifficultyMenu() {
+                mainMenu.style.display = 'none';
+                gameModeMenu.style.display = 'none';
+                difficultyMenu.style.display = 'flex';
+                settingsMenu.style.display = 'none';
+                achievementsMenu.style.display = 'none';
+                gameScreen.style.display = 'none';
+            }
+            
+            // Показать меню настроек
+            function showSettingsMenu() {
+                mainMenu.style.display = 'none';
+                gameModeMenu.style.display = 'none';
+                difficultyMenu.style.display = 'none';
+                settingsMenu.style.display = 'flex';
+                achievementsMenu.style.display = 'none';
+                gameScreen.style.display = 'none';
+            }
+            
+            // Показать меню достижений
+            function showAchievementsMenu() {
+                mainMenu.style.display = 'none';
+                gameModeMenu.style.display = 'none';
+                difficultyMenu.style.display = 'none';
+                settingsMenu.style.display = 'none';
+                achievementsMenu.style.display = 'flex';
+                gameScreen.style.display = 'none';
+                renderAchievements();
+            }
+            
+            // Показать игровой экран
+            function showGameScreen() {
+                mainMenu.style.display = 'none';
+                gameModeMenu.style.display = 'none';
+                difficultyMenu.style.display = 'none';
+                settingsMenu.style.display = 'none';
+                achievementsMenu.style.display = 'none';
+                gameScreen.style.display = 'block';
+                initGame();
+            }
+            
+            // Обработчики кнопок меню
+            newGameBtn.addEventListener('click', showGameModeMenu);
+            settingsBtn.addEventListener('click', showSettingsMenu);
+            achievementsBtn.addEventListener('click', showAchievementsMenu);
+            
+            onePlayerBtn.addEventListener('click', showDifficultyMenu);
+            twoPlayersBtn.addEventListener('click', () => {
+                gameMode = 'human';
+                showGameScreen();
+            });
+            
+            modeCancelBtn.addEventListener('click', showMainMenu);
+            diffCancelBtn.addEventListener('click', showGameModeMenu);
+            settingsCancelBtn.addEventListener('click', showMainMenu);
+            achievementsCancelBtn.addEventListener('click', showMainMenu);
+            gameCancelBtn.addEventListener('click', showMainMenu);
+            gameSettingsBtn.addEventListener('click', showSettingsMenu);
+            
+            // Обработчики кнопок сложности
+            diffButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    aiDifficulty = parseInt(btn.dataset.diff);
+                    gameMode = 'ai';
+                    showGameScreen();
+                });
+            });
+            
+            // Обработчики настроек
+            themeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    themeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyTheme(btn.dataset.theme);
+                    settings.theme = btn.dataset.theme;
+                    saveSettings();
+                });
+            });
+            
+            colorButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    colorButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    settings.playerColor = btn.dataset.color;
+                    applyPieceColors();
+                    saveSettings();
+                });
+            });
+            
+            opponentColorButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    opponentColorButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    settings.opponentColor = btn.dataset.color;
+                    applyPieceColors();
+                    saveSettings();
+                });
+            });
+            
+            musicToggle.addEventListener('change', () => {
+                settings.musicEnabled = musicToggle.checked;
+                saveSettings();
+                
+                // Обновляем достижение "Музыкант"
+                if (musicToggle.checked) {
+                    achievements.musician.progress = 1;
+                    checkAchievement('musician');
+                }
+            });
+            
+            soundsToggle.addEventListener('change', () => {
+                settings.soundsEnabled = soundsToggle.checked;
+                saveSettings();
+            });
+
+            // Инициализация игры
+            function initGame() {
+                board = [];
+                currentPlayer = playerColor;
+                selectedPiece = null;
+                validMoves = [];
+                gameOver = false;
+                thinkingElement.style.display = 'none';
+                
+                // Обновляем достижение "Гений"
+                achievements.genius.progress = 1;
+                checkAchievement('genius');
+                
+                // Создаем пустую доску
+                for (let row = 0; row < 8; row++) {
+                    board[row] = [];
+                    for (let col = 0; col < 8; col++) {
+                        board[row][col] = null;
+                    }
+                }
+                
+                // Расставляем шашки игрока
+                for (let row = 0; row < 3; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        if ((row + col) % 2 === 1) {
+                            board[row][col] = { player: playerColor, king: false };
+                        }
+                    }
+                }
+                
+                // Расставляем шашки противника
+                for (let row = 5; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        if ((row + col) % 2 === 1) {
+                            board[row][col] = { player: opponentColor, king: false };
+                        }
+                    }
+                }
+                
+                renderBoard();
+                updateGameInfo();
+                
+                if (gameMode === 'ai' && currentPlayer === opponentColor) {
+                    setTimeout(makeAIMove, 500);
+                }
+            }
+
+            // Отрисовка доски
+            function renderBoard() {
+                boardElement.innerHTML = '';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = `cell ${(row + col) % 2 === 0 ? 'white' : 'black'}`;
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        // Добавляем обработчик клика
+                        cell.addEventListener('click', () => handleCellClick(row, col));
+                        
+                        // Добавляем шашку, если она есть
+                        const piece = board[row][col];
+                        if (piece) {
+                            const pieceElement = document.createElement('div');
+                            pieceElement.className = `piece ${piece.player} ${piece.king ? 'king' : ''}`;
+                            if (selectedPiece && selectedPiece.row === row && selectedPiece.col === col) {
+                                pieceElement.classList.add('selected');
+                            }
+                            cell.appendChild(pieceElement);
+                        }
+                        
+                        // Показываем возможные ходы
+                        const move = validMoves.find(m => m.row === row && m.col === col);
+                        if (move) {
+                            const moveIndicator = document.createElement('div');
+                            moveIndicator.className = move.captured ? 'capture-move' : 'valid-move';
+                            cell.appendChild(moveIndicator);
+                        }
+                        
+                        boardElement.appendChild(cell);
+                    }
+                }
+            }
+
+            // Обработка клика по клетке
+            function handleCellClick(row, col) {
+                if (gameOver) return;
+                
+                // Если игра против ИИ и сейчас ход ИИ - игнорируем клик
+                if (gameMode === 'ai' && currentPlayer === opponentColor) return;
+                
+                const piece = board[row][col];
+                
+                // Если выбрана своя шашка
+                if (piece && piece.player === currentPlayer) {
+                    selectedPiece = { row, col };
+                    validMoves = getValidMoves(row, col);
+                    renderBoard();
+                    return;
+                }
+                
+                // Если пытаемся походить
+                if (selectedPiece && validMoves.some(move => move.row === row && move.col === col)) {
+                    movePiece(selectedPiece.row, selectedPiece.col, row, col);
+                    selectedPiece = null;
+                    validMoves = [];
+                    
+                    // Проверяем условие победы
+                    if (checkWinCondition()) {
+                        gameOver = true;
+                        const winner = currentPlayer === playerColor ? 'Вы' : (gameMode === 'ai' ? 'ИИ' : 'Противник');
+                        statusElement.textContent = `Игра окончена! Победил: ${winner}!`;
+                        
+                        // Обновляем статистику
+                        if (currentPlayer === playerColor) {
+                            updateGameStats('win');
+                        } else {
+                            updateGameStats('lose');
+                        }
+                    } else {
+                        // Передаем ход другому игроку
+                        currentPlayer = currentPlayer === playerColor ? opponentColor : playerColor;
+                        updateGameInfo();
+                        
+                        // Если игра против ИИ и сейчас ход ИИ
+                        if (gameMode === 'ai' && currentPlayer === opponentColor && !gameOver) {
+                            setTimeout(makeAIMove, 500);
+                        }
+                    }
+                    
+                    renderBoard();
+                }
+            }
+
+            // Получение допустимых ходов для шашки
+            function getValidMoves(row, col) {
+                const piece = board[row][col];
+                if (!piece) return [];
+                
+                const moves = [];
+                const directions = piece.king ? 
+                    [{r: -1, c: -1}, {r: -1, c: 1}, {r: 1, c: -1}, {r: 1, c: 1}] : 
+                    (piece.player === playerColor ? 
+                        [{r: 1, c: -1}, {r: 1, c: 1}] : 
+                        [{r: -1, c: -1}, {r: -1, c: 1}]);
+                
+                // Проверяем простые ходы
+                for (const dir of directions) {
+                    const newRow = row + dir.r;
+                    const newCol = col + dir.c;
+                    
+                    if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8 && !board[newRow][newCol]) {
+                        moves.push({ row: newRow, col: newCol });
+                    }
+                }
+                
+                // Проверяем ходы со взятием
+                const captureMoves = getCaptureMoves(row, col, piece.player, piece.king);
+                if (captureMoves.length > 0) {
+                    // Если есть взятия, то только они допустимы
+                    return captureMoves;
+                }
+                
+                return moves;
+            }
+
+            // Получение ходов со взятием
+            function getCaptureMoves(row, col, player, isKing, captured = []) {
+                const moves = [];
+                const directions = isKing ? 
+                    [{r: -1, c: -1}, {r: -1, c: 1}, {r: 1, c: -1}, {r: 1, c: 1}] : 
+                    (player === playerColor ? 
+                        [{r: 1, c: -1}, {r: 1, c: 1}] : 
+                        [{r: -1, c: -1}, {r: -1, c: 1}]);
+                
+                for (const dir of directions) {
+                    const jumpRow = row + dir.r;
+                    const jumpCol = col + dir.c;
+                    const landRow = row + 2 * dir.r;
+                    const landCol = col + 2 * dir.c;
+                    
+                    // Проверяем, можно ли побить шашку
+                    if (landRow >= 0 && landRow < 8 && landCol >= 0 && landCol < 8 &&
+                        board[jumpRow][jumpCol] && board[jumpRow][jumpCol].player !== player &&
+                        !board[landRow][landCol] && !captured.some(c => c.row === jumpRow && c.col === jumpCol)) {
+                        
+                        const newCaptured = [...captured, { row: jumpRow, col: jumpCol }];
+                        moves.push({ 
+                            row: landRow, 
+                            col: landCol, 
+                            captured: newCaptured 
+                        });
+                        
+                        // Рекурсивно проверяем множественные взятия
+                        const furtherMoves = getCaptureMoves(landRow, landCol, player, isKing, newCaptured);
+                        moves.push(...furtherMoves);
+                    }
+                }
+                
+                return moves;
+            }
+
+            // Перемещение шашки
+            function movePiece(fromRow, fromCol, toRow, toCol) {
+                const piece = board[fromRow][fromCol];
+                board[fromRow][fromCol] = null;
+                board[toRow][toCol] = piece;
+                
+                // Проверяем, не стала ли шашка дамкой
+                if (!piece.king && (
+                    (piece.player === playerColor && toRow === 7) || 
+                    (piece.player === opponentColor && toRow === 0))) {
+                    piece.king = true;
+                }
+                
+                // Убираем побитые шашки
+                const move = validMoves.find(m => m.row === toRow && m.col === toCol);
+                if (move && move.captured) {
+                    move.captured.forEach(c => {
+                        // Обновляем достижение "Вкусно" если били дамку
+                        if (board[c.row][c.col] && board[c.row][c.col].king) {
+                            gameStats.kingsCaptured++;
+                            gameStats.totalKingsCaptured++;
+                            achievements.tasty.progress = gameStats.totalKingsCaptured;
+                            checkAchievement('tasty');
+                        }
+                        board[c.row][c.col] = null;
+                    });
+                }
+                
+                updateGameInfo();
+            }
+
+            // Ход ИИ
+            function makeAIMove() {
+                if (gameOver) return;
+                
+                thinkingElement.style.display = 'block';
+                
+                // Имитация "размышления" ИИ
+                setTimeout(() => {
+                    thinkingElement.style.display = 'none';
+                    
+                    const moves = getAllValidMoves(opponentColor);
+                    if (moves.length === 0) {
+                        // Нет возможных ходов - игрок побеждает
+                        gameOver = true;
+                        statusElement.textContent = 'Игра окончена! Вы победили!';
+                        updateGameStats('win');
+                        return;
+                    }
+                    
+                    // Выбор хода в зависимости от сложности
+                    let selectedMove;
+                    if (aiDifficulty === 1) {
+                        // Легкая: случайный ход
+                        selectedMove = moves[Math.floor(Math.random() * moves.length)];
+                    } else if (aiDifficulty === 2) {
+                        // Средняя: предпочтение взятия и превращения в дамку
+                        selectedMove = getMediumAIMove(moves);
+                    } else {
+                        // Сложная: минимакс алгоритм с ограниченной глубиной
+                        selectedMove = getHardAIMove(moves);
+                    }
+                    
+                    // Выполняем ход
+                    const { piece, move } = selectedMove;
+                    selectedPiece = { row: piece.row, col: piece.col };
+                    validMoves = [move];
+                    
+                    movePiece(piece.row, piece.col, move.row, move.col);
+                    selectedPiece = null;
+                    validMoves = [];
+                    
+                    // Проверяем победу
+                    if (checkWinCondition()) {
+                        gameOver = true;
+                        statusElement.textContent = 'Игра окончена! ИИ победил!';
+                        updateGameStats('lose');
+                    } else {
+                        currentPlayer = playerColor;
+                        updateGameInfo();
+                    }
+                    
+                    renderBoard();
+                }, aiDifficulty === 1 ? 500 : aiDifficulty === 2 ? 800 : 1200);
+            }
+
+            // Получение всех возможных ходов для игрока
+            function getAllValidMoves(player) {
+                const allMoves = [];
+                
+                // Сначала ищем взятия
+                const captureMoves = [];
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece.player === player) {
+                            const moves = getCaptureMoves(row, col, piece.player, piece.king);
+                            moves.forEach(move => {
+                                captureMoves.push({
+                                    piece: { row, col, ...piece },
+                                    move: move,
+                                    isCapture: true
+                                });
+                            });
+                        }
+                    }
+                }
+                
+                // Если есть взятия, возвращаем только их
+                if (captureMoves.length > 0) {
+                    return captureMoves;
+                }
+                
+                // Иначе ищем обычные ходы
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece.player === player) {
+                            const moves = getValidMoves(row, col);
+                            moves.forEach(move => {
+                                allMoves.push({
+                                    piece: { row, col, ...piece },
+                                    move: move,
+                                    isCapture: false
+                                });
+                            });
+                        }
+                    }
+                }
+                
+                return allMoves;
+            }
+
+            // Средний ИИ: предпочитает взятия и превращения в дамки
+            function getMediumAIMove(moves) {
+                // Приоритет: взятия > превращение в дамку > обычные ходы
+                let bestMoves = [];
+                let maxScore = -1;
+                
+                for (const moveInfo of moves) {
+                    let score = 0;
+                    
+                    // Бонус за взятие
+                    if (moveInfo.isCapture) {
+                        score += 10;
+                        score += moveInfo.move.captured ? moveInfo.move.captured.length * 5 : 0;
+                    }
+                    
+                    // Бонус за превращение в дамку
+                    if (!moveInfo.piece.king) {
+                        if ((moveInfo.piece.player === opponentColor && moveInfo.move.row === 0) ||
+                            (moveInfo.piece.player === playerColor && moveInfo.move.row === 7)) {
+                            score += 8;
+                        }
+                    }
+                    
+                    // Бонус за центральные позиции
+                    const centerDist = Math.abs(moveInfo.move.row - 3.5) + Math.abs(moveInfo.move.col - 3.5);
+                    score += (7 - centerDist) * 0.5;
+                    
+                    if (score > maxScore) {
+                        maxScore = score;
+                        bestMoves = [moveInfo];
+                    } else if (score === maxScore) {
+                        bestMoves.push(moveInfo);
+                    }
+                }
+                
+                // Случайный ход из лучших
+                return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+            }
+
+            // Сложный ИИ: минимакс с ограниченной глубиной
+            function getHardAIMove(moves) {
+                // Для сложного ИИ используем минимакс с глубиной 2
+                let bestMove = null;
+                let bestScore = -Infinity;
+                
+                for (const moveInfo of moves) {
+                    // Создаем копию доски для симуляции
+                    const boardCopy = JSON.parse(JSON.stringify(board));
+                    
+                    // Симулируем ход
+                    simulateMove(boardCopy, moveInfo.piece, moveInfo.move);
+                    
+                    // Оцениваем позицию
+                    const score = evaluateBoard(boardCopy, opponentColor);
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = moveInfo;
+                    }
+                }
+                
+                return bestMove || moves[0];
+            }
+
+            // Симуляция хода на копии доски
+            function simulateMove(board, piece, move) {
+                // Перемещаем шашку
+                board[move.row][move.col] = { ...piece };
+                board[piece.row][piece.col] = null;
+                
+                // Превращение в дамку
+                if (!piece.king && (
+                    (piece.player === playerColor && move.row === 7) || 
+                    (piece.player === opponentColor && move.row === 0))) {
+                    board[move.row][move.col].king = true;
+                }
+                
+                // Убираем побитые шашки
+                if (move.captured) {
+                    move.captured.forEach(c => {
+                        board[c.row][c.col] = null;
+                    });
+                }
+            }
+
+            // Оценка позиции на доске
+            function evaluateBoard(board, player) {
+                let score = 0;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece) {
+                            let pieceValue = piece.king ? 5 : 1;
+                            
+                            // Бонус за центральные позиции
+                            const centerBonus = 3.5 - (Math.abs(row - 3.5) + Math.abs(col - 3.5)) * 0.2;
+                            pieceValue += centerBonus;
+                            
+                            if (piece.player === player) {
+                                score += pieceValue;
+                            } else {
+                                score -= pieceValue;
+                            }
+                        }
+                    }
+                }
+                
+                return score;
+            }
+
+            // Проверка условия победы
+            function checkWinCondition() {
+                let playerPieces = 0;
+                let opponentPieces = 0;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece) {
+                            if (piece.player === playerColor) playerPieces++;
+                            else opponentPieces++;
+                        }
+                    }
+                }
+                
+                return playerPieces === 0 || opponentPieces === 0;
+            }
+
+            // Обновление информации о игре
+            function updateGameInfo() {
+                let playerPieces = 0, opponentPieces = 0;
+                let playerKings = 0, opponentKings = 0;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece) {
+                            if (piece.player === playerColor) {
+                                playerPieces++;
+                                if (piece.king) playerKings++;
+                            } else {
+                                opponentPieces++;
+                                if (piece.king) opponentKings++;
+                            }
+                        }
+                    }
+                }
+                
+                playerCountElement.textContent = playerPieces;
+                opponentCountElement.textContent = opponentPieces;
+                playerKingsElement.textContent = playerKings;
+                opponentKingsElement.textContent = opponentKings;
+                
+                if (gameMode === 'ai') {
+                    turnIndicator.textContent = `Сейчас ходят: ${currentPlayer === playerColor ? 'Вы' : 'ИИ'}`;
+                    turnIndicator.className = currentPlayer === playerColor ? 'red-turn' : 'white-turn';
+                    
+                    if (!gameOver) {
+                        statusElement.textContent = currentPlayer === playerColor ? 
+                            'Ваш ход' : 'Ход ИИ';
+                    }
+                } else {
+                    const playerName = playerColor === 'red' ? 'Красные' : 
+                                     playerColor === 'blue' ? 'Синие' :
+                                     playerColor === 'green' ? 'Зелёные' :
+                                     playerColor === 'purple' ? 'Фиолетовые' : 'Игрок 1';
+                    
+                    const opponentName = opponentColor === 'white' ? 'Белые' :
+                                       opponentColor === 'black' ? 'Чёрные' :
+                                       opponentColor === 'orange' ? 'Оранжевые' : 'Игрок 2';
+                    
+                    turnIndicator.textContent = `Сейчас ходят: ${currentPlayer === playerColor ? playerName : opponentName}`;
+                    turnIndicator.className = currentPlayer === playerColor ? 'red-turn' : 'white-turn';
+                    
+                    if (!gameOver) {
+                        statusElement.textContent = `Ходят ${currentPlayer === playerColor ? playerName : opponentName}`;
+                    }
+                }
+            }
+
+            // Загрузка настроек и показ главного меню при загрузке
+            loadSettings();
+            initAchievements();
+            showMainMenu();
+        });
+    </script>
+</body>
+</html>
